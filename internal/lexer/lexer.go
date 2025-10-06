@@ -1,7 +1,8 @@
 package lexer
 
 import (
-	"strings"
+	"strconv"
+	"unicode"
 )
 
 type Lexer struct {
@@ -13,34 +14,94 @@ type Lexer struct {
 // of the token
 func (lexer *Lexer) TokenAt(position int) (Token, int) {
 	token := Token{}
-	token.Litteral = string(lexer.Text[position])
 
-	if str := strings.TrimSpace(token.Litteral); len(str) == 0 {
-		token.Type = Whitespace
-		return token, 1
+	litteral, n := lexer.ReadLitteralAt(position)
+
+	token.Litteral = litteral
+	token.Type = lexer.LitteralType(litteral)
+
+	return token, n
+}
+
+func (lexer *Lexer) ReadLitteralAt(position int) (string, int) {
+	char := rune(lexer.Text[position])
+
+	if unicode.IsLetter(char) {
+		return lexer.ReadWordAt(position)
 	}
 
-	read := 1
-	switch token.Litteral {
+	if unicode.IsNumber(char) {
+		return lexer.ReadNumberAt(position)
+	}
+
+	return string(char), 1
+}
+
+func (lexer *Lexer) ReadWordAt(position int) (string, int) {
+	word := ""
+	i := position
+	for {
+		char := rune(lexer.Text[i])
+		if !unicode.IsLetter(char) {
+			break
+		}
+
+		word += string(char)
+		i += 1
+	}
+
+	return word, i - position
+}
+
+func (lexer *Lexer) ReadNumberAt(position int) (string, int) {
+	return "", 1
+}
+
+func (lexer *Lexer) LitteralType(litteral string) TokenType {
+	if len(litteral) == 0 {
+		return Unknown
+	}
+
+	if _, err := strconv.Atoi(litteral); err == nil {
+		return Integer
+	}
+
+	if len(litteral) == 1 {
+		char := rune(litteral[0])
+
+		if unicode.IsSpace(char) {
+			return Whitespace
+		}
+	}
+
+	switch litteral {
 	case "=":
-		token.Type = EqualSign
+		return EqualSign
 	case "+":
-		token.Type = PlusSign
+		return PlusSign
 	case "-":
-		token.Type = MinusSign
+		return MinusSign
 	case "/":
-		token.Type = DivisionSign
+		return DivisionSign
 	case "*":
-		token.Type = MultiplicationSign
+		return MultiplicationSign
 	case "(":
-		token.Type = LeftParenthesis
+		return LeftParenthesis
 	case ")":
-		token.Type = RightParenthesis
+		return RightParenthesis
 	case "{":
-		token.Type = LeftBrace
+		return LeftBrace
 	case "}":
-		token.Type = RightBrace
+		return RightBrace
+	case "const":
+		return Const
+	case "var":
+		return Var
 	}
 
-	return token, read
+	if len(litteral) > 1 {
+		return Identifier
+	}
+
+	return Unknown
 }
