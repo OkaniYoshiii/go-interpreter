@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log"
 	"os"
+
+	"github.com/OkaniYoshiii/go-interpreter/internal/lexer"
 )
 
 func main() {
@@ -23,4 +25,13 @@ func main() {
 
 	content := string(bytes)
 	fmt.Println(content)
+
+	lex := lexer.Lexer{Text: content}
+	skip := 1
+	for i := 0; i < len(content); i += skip {
+		token, n := lex.TokenAt(i)
+		skip = n
+
+		fmt.Println(token)
+	}
 }
