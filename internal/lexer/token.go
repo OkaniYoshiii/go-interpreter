@@ -24,6 +24,8 @@ const (
 	LeftBrace
 	RightBrace
 
+	Function
+
 	Identifier
 )
 

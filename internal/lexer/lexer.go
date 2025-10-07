@@ -107,6 +107,8 @@ func (lexer *Lexer) LitteralType(litteral string) TokenType {
 		return LeftBrace
 	case "}":
 		return RightBrace
+	case "func":
+		return Function
 	case "const":
 		return Const
 	case "var":
