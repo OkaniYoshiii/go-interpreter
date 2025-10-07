@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/OkaniYoshiii/go-interpreter/internal/lexer"
+	"github.com/OkaniYoshiii/go-interpreter/internal/parser"
 )
 
 func main() {
@@ -24,14 +25,22 @@ func main() {
 	}
 
 	content := string(bytes)
-	fmt.Println(content)
 
 	lex := lexer.Lexer{Text: content}
+	tokens := []lexer.Token{}
 	skip := 1
 	for i := 0; i < len(content); i += skip {
 		token, n := lex.TokenAt(i)
 		skip = n
+		tokens = append(tokens, token)
+	}
 
-		fmt.Println(token)
+	pars := parser.Parser{
+		Tokens: tokens,
+	}
+
+	_, err = pars.Parse()
+	if err != nil {
+		log.Fatal(err)
 	}
 }
