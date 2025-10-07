@@ -54,7 +54,21 @@ func (lexer *Lexer) ReadWordAt(position int) (string, int) {
 }
 
 func (lexer *Lexer) ReadNumberAt(position int) (string, int) {
-	return "", 1
+	number := ""
+	i := position
+	for {
+		char := rune(lexer.Text[i])
+
+		if !unicode.IsNumber(char) {
+			break
+		}
+
+		number += string(char)
+
+		i++
+	}
+
+	return number, i - position
 }
 
 func (lexer *Lexer) LitteralType(litteral string) TokenType {
